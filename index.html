@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OnlyUs</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0f1115;color:#eceef2;font-family:system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{height:100%}
+.card{max-width:420px;margin:0 auto;padding:28px 20px}
+h1{margin:0 0 6px;font-size:30px;color:#ff6b8b}
+h2{margin:0 0 8px}
+.sub{color:#9aa1ad;margin:0 0 18px;line-height:1.5}
+input{width:100%;padding:14px;margin:0 0 10px;border-radius:12px;border:1px solid #2a2f3a;background:#171a21;color:#eceef2;font-size:16px}
+button{width:100%;padding:14px;margin:0 0 10px;border:0;border-radius:12px;background:#ff6b8b;color:#fff;font-size:16px;font-weight:600}
+button.ghost{background:#222733;color:#eceef2}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.links a{color:#8fb4ff;font-size:14px;cursor:pointer}
+.msg{color:#ff8a8a;min-height:20px;margin:4px 0}
+.msg.ok{color:#7be0a0}
+.chat{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
+.chat header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #23283a}
+.hn{display:flex;flex-direction:column}
+.hn small{color:#9aa1ad}
+.chat header button{width:auto;margin:0;padding:8px 12px;font-size:14px}
+.list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.empty{color:#9aa1ad;text-align:center;margin:auto;line-height:1.7}
+.day{align-self:center;color:#9aa1ad;font-size:12px;margin:8px 0}
+.b{max-width:80%;padding:8px 12px;border-radius:16px;display:flex;flex-direction:column;gap:2px}
+.b span{white-space:pre-wrap;word-break:break-word}
+.b small{font-size:11px;opacity:.7;align-self:flex-end}
+.me{align-self:flex-end;background:#ff6b8b;border-bottom-right-radius:4px}
+.them{align-self:flex-start;background:#222733;border-bottom-left-radius:4px}
+.typ{height:20px;padding:0 14px;color:#9aa1ad;font-size:13px}
+.bar{display:flex;gap:8px;padding:8px 10px}
+.bar input{margin:0;flex:1}
+.bar button{width:auto;margin:0;padding:0 18px}
+</style></head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,writeBatch,arrayUnion,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const cfg={apiKey:"AIzaSyBoiWMFDw9eXlA3nYRVE6uKOwIunsm_r1Y",authDomain:"onlyus-9f77f.firebaseapp.com",projectId:"onlyus-9f77f",storageBucket:"onlyus-9f77f.firebasestorage.app",messagingSenderId:"577401597678",appId:"1:577401597678:web:e67df98282a0b7f1588dff"};
+const app=initializeApp(cfg);
+const auth=getAuth(app);
+const db=getFirestore(app,"ai-studio-onlyus-81b1eb95-b7b2-4266-8641-f4ff15092964");
+
+const $=s=>document.querySelector(s);
+const root=$("#app");
+const BASE=location.origin+location.pathname;
+let unsubs=[];
+const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]};
+const setHTML=h=>{root.innerHTML=h};
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);const c="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";return Array.from(a,x=>c[x%62]).join("")};
+const hashToken=()=>{const m=location.hash.match(/^#(inv_[A-Za-z0-9_-]{20,})$/);return m?m[1]:null};
+const errBn=e=>{const c=e&&e.code||"";const m={
+"auth/invalid-email":"ইমেইল ঠিক নয়","auth/missing-password":"পাসওয়ার্ড লিখুন","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন",
+"auth/email-already-in-use":"এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে","auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল",
+"auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই","auth/wrong-password":"পাসওয়ার্ড ভুল","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন",
+"auth/network-request-failed":"ইন্টারনেট সংযোগ নেই","permission-denied":"অনুমতি নেই (সিকিউরিটি রুলস আটকে দিয়েছে)","unavailable":"সার্ভারে সংযোগ হচ্ছে না"};
+return m[c]||("ত্রুটি: "+(c||(e&&e.message)||"অজানা"))};
+const bindOut=()=>{const o=$("#out");if(o)o.onclick=()=>signOut(auth)};
+const loading=(t="লোড হচ্ছে…")=>{setHTML('<div class="card"><p class="sub"></p></div>');$(".sub").textContent=t};
+root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".card")){const g=$("#go");if(g)g.click()}});
+
+function authView(mode="login"){
+  cleanup();
+  const inv=!!hashToken();
+  setHTML(`<div class="card"><h1>OnlyUs</h1>
+  <p class="sub">${inv?"আপনাকে আমন্ত্রণ জানানো হয়েছে। লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন।":"শুধু আমাদের দুজনের প্রাইভেট জায়গা"}</p>
+  ${mode==="signup"?'<input id="nm" placeholder="আপনার নাম" maxlength="30" autocomplete="name">':""}
+  <input id="em" type="email" placeholder="ইমেইল" autocomplete="email">
+  ${mode==="reset"?"":'<input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="'+(mode==="signup"?"new-password":"current-password")+'">'}
+  <button id="go">${{login:"লগইন",signup:"অ্যাকাউন্ট খুলুন",reset:"রিসেট লিংক পাঠান"}[mode]}</button>
+  <p id="msg" class="msg"></p>
+  <div class="links">${mode!=="login"?'<a id="l1">← লগইন</a>':'<a id="l2">নতুন অ্যাকাউন্ট</a><a id="l3">পাসওয়ার্ড ভুলে গেছেন?</a>'}</div></div>`);
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("#l1",()=>authView("login"));on("#l2",()=>authView("signup"));on("#l3",()=>authView("reset"));
+  $("#go").onclick=async()=>{
+    const msg=$("#msg");msg.className="msg";msg.textContent="";
+    const em=$("#em").value.trim();const pw=$("#pw")?$("#pw").value:"";
+    try{
+      if(mode==="login")await signInWithEmailAndPassword(auth,em,pw);
+      else if(mode==="signup"){
+        const nm=$("#nm").value.trim();if(!nm){msg.textContent="নাম লিখুন";return}
+        const cr=await createUserWithEmailAndPassword(auth,em,pw);
+        await updateProfile(cr.user,{displayName:nm});
+      }else{
+        await sendPasswordResetEmail(auth,em);
+        msg.className="msg ok";msg.textContent="রিসেট লিংক ইমেইলে পাঠানো হয়েছে (স্প্যাম ফোল্ডারও দেখুন)";
+      }
+    }catch(e){msg.textContent=errBn(e)}
+  };
+}
+
+function failView(e){
+  setHTML('<div class="card"><h2>সমস্যা হয়েছে</h2><p class="msg"></p><button id="rt">আবার চেষ্টা করুন</button><div class="links"><a id="out">লগআউট</a></div></div>');
+  $(".msg").textContent=errBn(e);
+  $("#rt").onclick=()=>route(auth.currentUser);bindOut();
+}
+
+async function route(u){
+  cleanup();
+  if(!u){authView();return}
+  loading();
+  try{
+    const us=await getDoc(doc(db,"users",u.uid));
+    const chatId=us.exists()?us.data().chatId:null;
+    if(chatId){await openChat(u,chatId);return}
+    const tok=hashToken();
+    if(tok){await inviteView(u,tok);return}
+    homeView(u);
+  }catch(e){failView(e)}
+}
+
+function homeView(u){
+  setHTML('<div class="card"><h1>OnlyUs</h1><p class="sub">নতুন প্রাইভেট রুম বানান, তারপর আমন্ত্রণ লিংক আপনার সঙ্গীকে পাঠান। রুমে মাত্র দুজন থাকতে পারবে।</p><button id="mk">প্রাইভেট রুম বানান</button><p id="msg" class="msg"></p><div class="links"><a id="out">লগআউট</a></div></div>');
+  bindOut();
+  $("#mk").onclick=async()=>{
+    $("#mk").disabled=true;
+    try{
+      const chatId="chat_"+rnd(28),token="inv_"+rnd(40);
+      const b=writeBatch(db);
+      b.set(doc(db,"chats",chatId),{participants:[u.uid],createdAt:serverTimestamp(),inviteToken:token});
+      b.set(doc(db,"invites",token),{creatorUid:u.uid,chatId:chatId,status:"pending",createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+6*864e5)});
+      b.set(doc(db,"users",u.uid),{displayName:auth.currentUser.displayName||"",chatId:chatId});
+      await b.commit();
+      route(u);
+    }catch(e){$("#msg").textContent=errBn(e);$("#mk").disabled=false}
+  };
+}
+
+async function inviteView(u,tok){
+  const s=await getDoc(doc(db,"invites",tok));
+  let problem="",d=null;
+  if(!s.exists())problem="এই আমন্ত্রণ পাওয়া যায়নি।";
+  else{d=s.data();
+    if(d.creatorUid===u.uid)problem="এটা আপনার নিজের আমন্ত্রণ লিংক। এটা আপনার সঙ্গীকে পাঠান।";
+    else if(d.status!=="pending")problem="এই আমন্ত্রণ আগেই ব্যবহার হয়ে গেছে।";
+    else if(d.expiresAt.toMillis()<Date.now())problem="এই আমন্ত্রণের মেয়াদ শেষ।";
+  }
+  if(problem){
+    setHTML('<div class="card"><h2>আমন্ত্রণ নেওয়া যাচ্ছে না</h2><p class="msg"></p><button id="hm" class="ghost">হোমে যান</button><div class="links"><a id="out">লগআউট</a></div></div>');
+    $(".msg").textContent=problem;bindOut();
+    $("#hm").onclick=()=>{history.replaceState(null,"",BASE);route(u)};
+    return;
+  }
+  setHTML('<div class="card"><h1>আমন্ত্রণ</h1><p class="sub">আপনাকে একটি প্রাইভেট রুমে আমন্ত্রণ জানানো হয়েছে। রুমে শুধু দুজন থাকবে।</p><button id="ac">আমন্ত্রণ গ্রহণ করুন</button><p id="msg" class="msg"></p><div class="links"><a id="out">লগআউট</a></div></div>');
+  bindOut();
+  $("#ac").onclick=async()=>{
+    $("#ac").disabled=true;
+    try{
+      const b=writeBatch(db);
+      b.update(doc(db,"invites",tok),{status:"accepted",acceptedBy:u.uid,acceptedAt:serverTimestamp()});
+      b.update(doc(db,"chats",d.chatId),{participants:arrayUnion(u.uid)});
+      b.set(doc(db,"users",u.uid),{displayName:auth.currentUser.displayName||"",chatId:d.chatId});
+      await b.commit();
+      history.replaceState(null,"",BASE);
+      route(u);
+    }catch(e){$("#msg").textContent=errBn(e);$("#ac").disabled=false}
+  };
+}
+
+async function openChat(u,chatId){
+  const cs=await getDoc(doc(db,"chats",chatId));
+  if(!cs.exists())throw {code:"not-found"};
+  const c=cs.data();
+  if(c.participants.length<2){
+    waitingView(u,c.inviteToken);
+    unsubs.push(onSnapshot(doc(db,"chats",chatId),s=>{if(s.exists()&&s.data().participants.length>=2)route(u)},()=>{}));
+    return;
+  }
+  const pid=c.participants.find(x=>x!==u.uid);
+  await chatView(u,chatId,pid);
+}
+
+function waitingView(u,tok){
+  setHTML('<div class="card"><h1>আমন্ত্রণ লিংক</h1><p class="sub">এই লিংক শুধু আপনার সঙ্গীকে পাঠান। একবারই কাজ করবে, ৬ দিন পর মেয়াদ শেষ হবে।</p><input id="lk" readonly><button id="cp">লিংক কপি করুন</button><button id="sh" class="ghost">শেয়ার করুন</button><p id="msg" class="msg"></p><p class="sub">সঙ্গী যোগ দিলে এই পেজ নিজে থেকেই চ্যাটে চলে যাবে।</p><div class="links"><a id="out">লগআউট</a></div></div>');
+  const link=BASE+"#"+tok;
+  $("#lk").value=link;bindOut();
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);$("#msg").className="msg ok";$("#msg").textContent="কপি হয়েছে"}catch(e){$("#lk").select();$("#msg").textContent="লিংকটা চেপে ধরে কপি করুন"}};
+  $("#sh").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"OnlyUs",text:"আমাদের প্রাইভেট রুমে আসো",url:link});else $("#cp").click()}catch(e){}};
+}
+
+async function chatView(u,chatId,pid){
+  let pname="সঙ্গী";
+  try{const p=await getDoc(doc(db,"users",pid));if(p.exists()&&p.data().displayName)pname=p.data().displayName}catch(e){}
+  setHTML('<div class="chat"><header><div class="hn"><b id="pn"></b><small>প্রাইভেট রুম</small></div><button id="out" class="ghost">লগআউট</button></header><div id="list" class="list"><p class="empty">লোড হচ্ছে…</p></div><div id="typ" class="typ"></div><div class="bar"><input id="msgi" placeholder="মেসেজ লিখুন" maxlength="4000" autocomplete="off"><button id="snd">পাঠান</button></div></div>');
+  $("#pn").textContent=pname;bindOut();
+  const list=$("#list"),inp=$("#msgi");
+  const col=collection(db,"chats",chatId,"messages");
+  unsubs.push(onSnapshot(query(col,orderBy("createdAt")),snap=>{
+    list.innerHTML="";
+    if(snap.empty){list.innerHTML='<p class="empty">এখনো কোনো মেসেজ নেই।<br>প্রথম মেসেজটা আপনিই পাঠান 💬</p>';return}
+    let last="";
+    snap.forEach(d=>{
+      const m=d.data({serverTimestamps:"estimate"});
+      const dt=m.createdAt?m.createdAt.toDate():new Date();
+      const day=dt.toLocaleDateString();
+      if(day!==last){last=day;const s=document.createElement("div");s.className="day";s.textContent=day;list.appendChild(s)}
+      const b=document.createElement("div");b.className="b "+(m.senderUid===u.uid?"me":"them");
+      const t=document.createElement("span");t.textContent=m.text;
+      const tm=document.createElement("small");tm.textContent=dt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      b.append(t,tm);list.appendChild(b);
+    });
+    list.scrollTop=list.scrollHeight;
+  },err=>{list.innerHTML="";const p=document.createElement("p");p.className="empty";p.textContent="মেসেজ লোড হয়নি: "+errBn(err);list.appendChild(p)}));
+
+  const tref=doc(db,"chats",chatId,"typing",u.uid);
+  let tt=null,on=false;
+  const setT=async v=>{if(on===v)return;on=v;try{await setDoc(tref,{typing:v})}catch(e){}};
+  inp.oninput=()=>{setT(true);clearTimeout(tt);tt=setTimeout(()=>setT(false),3000)};
+  unsubs.push(onSnapshot(doc(db,"chats",chatId,"typing",pid),s=>{
+    $("#typ").textContent=(s.exists()&&s.data().typing)?pname+" লিখছে…":"";
+  },()=>{}));
+
+  async function send(){
+    const t=inp.value.trim();if(!t)return;
+    inp.value="";clearTimeout(tt);setT(false);
+    try{await addDoc(col,{senderUid:u.uid,text:t,createdAt:serverTimestamp()})}
+    catch(e){inp.value=t;$("#typ").textContent="পাঠানো যায়নি: "+errBn(e)}
+  }
+  $("#snd").onclick=send;
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
+}
+
+onAuthStateChanged(auth,u=>route(u));
+window.addEventListener("hashchange",()=>{if(auth.currentUser)route(auth.currentUser)});
+</script>
+</body></html>
