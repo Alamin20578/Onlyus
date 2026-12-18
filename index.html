@@ -14,6 +14,7 @@ h2{margin:0 0 8px}
 input{width:100%;padding:14px;margin:0 0 10px;border-radius:12px;border:1px solid #2a2f3a;background:#171a21;color:#eceef2;font-size:16px}
 button{width:100%;padding:14px;margin:0 0 10px;border:0;border-radius:12px;background:#ff6b8b;color:#fff;font-size:16px;font-weight:600}
 button.ghost{background:#222733;color:#eceef2}
+button.end{background:#e5484d}
 .links{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
 .links a{color:#8fb4ff;font-size:14px;cursor:pointer}
 .msg{color:#ff8a8a;min-height:20px;margin:4px 0}
@@ -22,6 +23,7 @@ button.ghost{background:#222733;color:#eceef2}
 .chat header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #23283a}
 .hn{display:flex;flex-direction:column}
 .hn small{color:#9aa1ad}
+.hb{display:flex;gap:8px}
 .chat header button{width:auto;margin:0;padding:8px 12px;font-size:14px}
 .list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
 .empty{color:#9aa1ad;text-align:center;margin:auto;line-height:1.7}
@@ -31,17 +33,24 @@ button.ghost{background:#222733;color:#eceef2}
 .b small{font-size:11px;opacity:.7;align-self:flex-end}
 .me{align-self:flex-end;background:#ff6b8b;border-bottom-right-radius:4px}
 .them{align-self:flex-start;background:#222733;border-bottom-left-radius:4px}
-.typ{height:20px;padding:0 14px;color:#9aa1ad;font-size:13px}
+.typ{min-height:20px;padding:0 14px;color:#9aa1ad;font-size:13px}
 .bar{display:flex;gap:8px;padding:8px 10px}
 .bar input{margin:0;flex:1}
 .bar button{width:auto;margin:0;padding:0 18px}
+.ov{position:fixed;inset:0;background:rgba(15,17,21,.97);z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px}
+.ovb{width:100%;max-width:340px}
+.av{font-size:56px;margin-bottom:10px}
+.ovb b{font-size:22px}
+.ovb p{color:#9aa1ad;margin:8px 0 28px;min-height:22px}
+.row{display:flex;gap:10px}
+.row button{flex:1;width:auto}
 </style></head>
 <body>
 <div id="app"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,writeBatch,arrayUnion,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,collection,addDoc,query,where,orderBy,onSnapshot,serverTimestamp,writeBatch,arrayUnion,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyBoiWMFDw9eXlA3nYRVE6uKOwIunsm_r1Y",authDomain:"onlyus-9f77f.firebaseapp.com",projectId:"onlyus-9f77f",storageBucket:"onlyus-9f77f.firebasestorage.app",messagingSenderId:"577401597678",appId:"1:577401597678:web:e67df98282a0b7f1588dff"};
 const app=initializeApp(cfg);
@@ -51,6 +60,7 @@ const db=getFirestore(app,"ai-studio-onlyus-81b1eb95-b7b2-4266-8641-f4ff15092964
 const $=s=>document.querySelector(s);
 const root=$("#app");
 const BASE=location.origin+location.pathname;
+const INVITE_BASE="https://alamin20578.github.io/Onlyus/";
 let unsubs=[];
 const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]};
 const setHTML=h=>{root.innerHTML=h};
@@ -179,7 +189,7 @@ async function openChat(u,chatId){
 
 function waitingView(u,tok){
   setHTML('<div class="card"><h1>আমন্ত্রণ লিংক</h1><p class="sub">এই লিংক শুধু আপনার সঙ্গীকে পাঠান। একবারই কাজ করবে, ৬ দিন পর মেয়াদ শেষ হবে।</p><input id="lk" readonly><button id="cp">লিংক কপি করুন</button><button id="sh" class="ghost">শেয়ার করুন</button><p id="msg" class="msg"></p><p class="sub">সঙ্গী যোগ দিলে এই পেজ নিজে থেকেই চ্যাটে চলে যাবে।</p><div class="links"><a id="out">লগআউট</a></div></div>');
-  const link=BASE+"#"+tok;
+  const link=INVITE_BASE+"#"+tok;
   $("#lk").value=link;bindOut();
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);$("#msg").className="msg ok";$("#msg").textContent="কপি হয়েছে"}catch(e){$("#lk").select();$("#msg").textContent="লিংকটা চেপে ধরে কপি করুন"}};
   $("#sh").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"OnlyUs",text:"আমাদের প্রাইভেট রুমে আসো",url:link});else $("#cp").click()}catch(e){}};
@@ -188,8 +198,8 @@ function waitingView(u,tok){
 async function chatView(u,chatId,pid){
   let pname="সঙ্গী";
   try{const p=await getDoc(doc(db,"users",pid));if(p.exists()&&p.data().displayName)pname=p.data().displayName}catch(e){}
-  setHTML('<div class="chat"><header><div class="hn"><b id="pn"></b><small>প্রাইভেট রুম</small></div><button id="out" class="ghost">লগআউট</button></header><div id="list" class="list"><p class="empty">লোড হচ্ছে…</p></div><div id="typ" class="typ"></div><div class="bar"><input id="msgi" placeholder="মেসেজ লিখুন" maxlength="4000" autocomplete="off"><button id="snd">পাঠান</button></div></div>');
-  $("#pn").textContent=pname;bindOut();
+  setHTML('<div class="chat"><header><div class="hn"><b id="pn"></b><small>প্রাইভেট রুম</small></div><div class="hb"><button id="cl" class="ghost">📞</button><button id="out" class="ghost">লগআউট</button></div></header><div id="list" class="list"><p class="empty">লোড হচ্ছে…</p></div><div id="typ" class="typ"></div><div class="bar"><input id="msgi" placeholder="মেসেজ লিখুন" maxlength="4000" autocomplete="off"><button id="snd">পাঠান</button></div></div><div id="ov" class="ov"><div class="ovb"><div class="av">📞</div><b id="ovn"></b><p id="cs"></p><div class="row"><button id="mu" class="ghost">মিউট</button><button id="ac">ধরুন</button><button id="rj" class="end">কেটে দিন</button></div></div></div><audio id="ra" autoplay playsinline></audio>');
+  $("#pn").textContent=pname;$("#ovn").textContent=pname;bindOut();
   const list=$("#list"),inp=$("#msgi");
   const col=collection(db,"chats",chatId,"messages");
   unsubs.push(onSnapshot(query(col,orderBy("createdAt")),snap=>{
@@ -225,6 +235,136 @@ async function chatView(u,chatId,pid){
   }
   $("#snd").onclick=send;
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
+
+  /* ---------- অডিও কল ---------- */
+  const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
+  const callsCol=collection(db,"chats",chatId,"calls");
+  const cdoc=id=>doc(db,"chats",chatId,"calls",id);
+  let pc=null,stream=null,cid=null,csubs=[],pend=[],tick=null,rto=null,role=null,live=false,offerIn=null;
+
+  const flash=t=>{$("#typ").textContent=t;setTimeout(()=>{if($("#typ")&&$("#typ").textContent===t)$("#typ").textContent=""},5000)};
+  const micErr=e=>{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return "এই ডিভাইসে মাইক্রোফোন ব্যবহার করা যাচ্ছে না";
+    if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))return "মাইক্রোফোনের অনুমতি দেওয়া হয়নি";
+    return "কল শুরু করা যায়নি: "+((e&&(e.message||e.name))||"অজানা");
+  };
+  function setOv(vis,o={}){
+    $("#ov").style.display=vis?"flex":"none";
+    if(o.text!==undefined)$("#cs").textContent=o.text;
+    $("#ac").style.display=o.acc?"":"none";
+    $("#mu").style.display=o.mute?"":"none";
+    if(o.mute)$("#mu").textContent="মিউট";
+  }
+  async function cleanupCall(){
+    clearTimeout(rto);clearInterval(tick);
+    csubs.forEach(f=>{try{f()}catch(e){}});csubs=[];
+    if(pc){try{pc.close()}catch(e){}pc=null}
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+    const ra=$("#ra");if(ra)ra.srcObject=null;
+    pend=[];cid=null;role=null;live=false;offerIn=null;
+    if($("#ov"))setOv(false);
+  }
+  async function endCall(){
+    const id=cid;
+    if(id){try{await updateDoc(cdoc(id),{state:"ended"})}catch(e){}}
+    await cleanupCall();
+  }
+  function startTimer(){
+    if(live)return;live=true;clearTimeout(rto);
+    const t0=Date.now();
+    const pad=n=>String(n).padStart(2,"0");
+    const show=()=>{const s=Math.floor((Date.now()-t0)/1000);$("#cs").textContent=pad(Math.floor(s/60))+":"+pad(s%60)};
+    setOv(true,{mute:true});show();
+    tick=setInterval(show,1000);
+  }
+  async function makePC(){
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    pc=new RTCPeerConnection(ICE);
+    stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+    pc.ontrack=e=>{const ra=$("#ra");ra.srcObject=e.streams[0];ra.play().catch(()=>{})};
+    const myId=cid;
+    pc.onicecandidate=e=>{if(e.candidate)addDoc(collection(db,"chats",chatId,"calls",myId,"candidates"),{from:u.uid,c:JSON.stringify(e.candidate.toJSON())}).catch(()=>{})};
+    pc.onconnectionstatechange=()=>{
+      if(!pc)return;const s=pc.connectionState;
+      if(s==="connected")startTimer();
+      else if(s==="failed"){flash("কলের সংযোগ হয়নি (নেটওয়ার্কের সমস্যা হতে পারে)");endCall()}
+      else if(s==="disconnected")$("#cs").textContent="সংযোগ দুর্বল…";
+    };
+    csubs.push(onSnapshot(collection(db,"chats",chatId,"calls",myId,"candidates"),snap=>{
+      snap.docChanges().forEach(ch=>{
+        if(ch.type!=="added")return;
+        const d=ch.doc.data();if(d.from===u.uid||!pc)return;
+        let c;try{c=JSON.parse(d.c)}catch(e){return}
+        if(pc.remoteDescription)pc.addIceCandidate(c).catch(()=>{});else pend.push(c);
+      });
+    },()=>{}));
+  }
+  async function setRemote(desc){
+    await pc.setRemoteDescription(desc);
+    pend.forEach(c=>pc.addIceCandidate(c).catch(()=>{}));pend=[];
+  }
+  async function startCall(){
+    if(pc||cid)return;
+    role="caller";cid="call_"+rnd(16);
+    setOv(true,{text:"কল করা হচ্ছে…"});
+    const myId=cid;
+    try{
+      await makePC();
+      const offer=await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await setDoc(cdoc(myId),{state:"ringing",callerUid:u.uid,offer:{type:offer.type,sdp:offer.sdp},createdAt:serverTimestamp()});
+      csubs.push(onSnapshot(cdoc(myId),async s=>{
+        if(!s.exists())return;const d=s.data();
+        if(d.state==="ended"){flash("কল শেষ হয়েছে");await cleanupCall();return}
+        if(d.answer&&pc&&!pc.currentRemoteDescription){
+          clearTimeout(rto);setOv(true,{text:"সংযুক্ত হচ্ছে…",mute:true});
+          try{await setRemote(d.answer)}catch(e){flash("কল সংযুক্ত হয়নি");endCall()}
+        }
+      },()=>{}));
+      rto=setTimeout(()=>{if(!live){flash("কেউ কল ধরেনি");endCall()}},45000);
+    }catch(e){flash(micErr(e));await endCall()}
+  }
+  function incoming(id,d){
+    cid=id;role="callee-ringing";offerIn=d.offer;
+    setOv(true,{text:pname+" কল করছে…",acc:true});
+    try{navigator.vibrate&&navigator.vibrate([300,200,300,200,300])}catch(e){}
+    rto=setTimeout(()=>{if(role==="callee-ringing"){flash("মিসড কল");cleanupCall()}},45000);
+  }
+  async function acceptCall(){
+    const id=cid,offer=offerIn;if(!id||!offer)return;
+    clearTimeout(rto);role="callee";
+    setOv(true,{text:"সংযুক্ত হচ্ছে…",mute:true});
+    try{
+      await makePC();
+      await setRemote(offer);
+      const ans=await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await updateDoc(cdoc(id),{answer:{type:ans.type,sdp:ans.sdp},state:"active"});
+      csubs.push(onSnapshot(cdoc(id),s=>{if(s.exists()&&s.data().state==="ended"){flash("কল শেষ হয়েছে");cleanupCall()}},()=>{}));
+    }catch(e){flash(micErr(e));await endCall()}
+  }
+  $("#cl").onclick=startCall;
+  $("#ac").onclick=acceptCall;
+  $("#rj").onclick=endCall;
+  $("#mu").onclick=()=>{
+    if(!stream)return;
+    const t=stream.getAudioTracks()[0];if(!t)return;
+    t.enabled=!t.enabled;$("#mu").textContent=t.enabled?"মিউট":"মিউট বন্ধ করুন";
+  };
+  unsubs.push(onSnapshot(query(callsCol,where("state","==","ringing")),snap=>{
+    snap.docChanges().forEach(ch=>{
+      const d=ch.doc.data({serverTimestamps:"estimate"});
+      if(ch.type==="added"){
+        if(d.callerUid===u.uid||cid)return;
+        const age=d.createdAt?Date.now()-d.createdAt.toMillis():0;
+        if(age>60000)return;
+        incoming(ch.doc.id,d);
+      }else if(ch.type==="removed"){
+        if(role==="callee-ringing"&&cid===ch.doc.id){flash("কলটা কেটে দেওয়া হয়েছে");cleanupCall()}
+      }
+    });
+  },()=>{}));
+  unsubs.push(()=>{endCall()});
 }
 
 onAuthStateChanged(auth,u=>route(u));
