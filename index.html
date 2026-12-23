@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,8 +9,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Roboto,sans-serif}
 #app{height:100%}
-button{font-family:inherit}
-input{font-family:inherit}
+button,input{font-family:inherit}
 .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#14083d 0%,#2b1370 48%,#6a35b8 100%);overflow:hidden;color:#fff;text-align:center}
 .splash .top{margin-top:16vh}
 .splash h1{margin:6px 0 2px;font-size:44px;letter-spacing:.5px}
@@ -41,7 +39,6 @@ input{font-family:inherit}
 .btn:disabled{opacity:.55}
 .btn .ar{width:26px;height:26px;border-radius:50%;background:#fff;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
 .btn.alt{background:#fff;color:var(--p);border:1.5px solid var(--line);box-shadow:none}
-.btn.end{background:#e5484d;box-shadow:none}
 .msg{color:#d6336c;min-height:20px;margin:4px 0;font-size:14px}
 .msg.ok{color:#1f9d6b}
 .foot2{margin-top:10px;font-size:14px;color:var(--ink)}
@@ -52,7 +49,6 @@ input{font-family:inherit}
 .chead .t{flex:1;min-width:0;display:flex;flex-direction:column}
 .chead b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chead small{opacity:.85;font-size:12.5px}
-.chead small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ee7a0;margin-right:6px}
 .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb3d9,#c4a3ff);color:#4a1d8c;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:2px solid rgba(255,255,255,.7)}
 .av.sm{width:32px;height:32px;font-size:13px;border:0}
 .av.me2{background:linear-gradient(135deg,#ffd0a6,#ff9ac8)}
@@ -73,9 +69,11 @@ input{font-family:inherit}
 .msgrow.them{align-self:flex-start}
 .bub{padding:9px 13px 6px;line-height:1.4;display:flex;flex-direction:column;gap:2px}
 .bub span{white-space:pre-wrap;word-break:break-word}
-.bub small{font-size:10.5px;opacity:.6;align-self:flex-end}
+.bub small{font-size:10.5px;opacity:.7;align-self:flex-end}
 .them .bub{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 2px 8px rgba(80,40,140,.08)}
 .me .bub{background:linear-gradient(135deg,#8b3cf0,#6d28d9);color:#fff;border-radius:18px 18px 5px 18px}
+.tick{margin-left:5px;font-size:11px}
+.tick.seen{color:#7ee0ff;opacity:1}
 .typslot{padding:0 12px;min-height:6px}
 .bub.typing{flex-direction:row;align-items:center;gap:5px;padding:11px 14px}
 .bub.typing i{width:7px;height:7px;border-radius:50%;background:#8b3cf0;opacity:.35;animation:dot 1.2s infinite}
@@ -136,6 +134,7 @@ const $=s=>document.querySelector(s);
 const root=$("#app");
 const BASE=location.origin+location.pathname;
 const INVITE_BASE="https://alamin20578.github.io/Onlyus/";
+const APP_LINK="https://github.com/Alamin20578/Onlyus/releases/latest/download/app-debug.apk";
 let unsubs=[];
 const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]};
 const setHTML=h=>{root.innerHTML=h};
@@ -149,6 +148,13 @@ const errEn=e=>{const c=e&&e.code||"";const m={
 "auth/network-request-failed":"No internet connection","permission-denied":"Not allowed (blocked by security rules)","unavailable":"Can't reach the server"};
 return m[c]||("Error: "+(c||(e&&e.message)||"unknown"))};
 const bindOut=()=>{document.querySelectorAll(".out").forEach(o=>o.onclick=()=>signOut(auth))};
+async function shareText(text,url,msgEl){
+  try{
+    if(navigator.share){await navigator.share(url?{title:"Only Us",text,url}:{title:"Only Us",text});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(url?text+"\n"+url:text);if(msgEl){msgEl.className="msg ok";msgEl.textContent="Message copied. Paste it to your partner."}}
+  catch(e){if(msgEl){msgEl.className="msg";msgEl.textContent="Couldn't share. Copy the link manually."}}
+}
 
 /* ---------- artwork (drawn with shapes) ---------- */
 const logo=(w=90,dark=false)=>{
@@ -241,7 +247,7 @@ async function route(u){
 }
 
 function homeView(u){
-  simpleCard('<h2>Your private room</h2><p class="sub">Create your room, then send the invite link to your partner. Only two people can ever be in it.</p><button class="btn" id="mk">Create private room</button><p id="msg" class="msg"></p><div class="foot2"><a class="lnk out">Log out</a></div>');
+  simpleCard('<h2>Your private room</h2><p class="sub">Create your room, then send the invite link to your partner. Only two people can ever be in it.</p><button class="btn" id="mk">Create private room</button><div class="heartdiv">— or —</div><p class="sub">Got an invite link from your partner? Paste it here.</p><div class="field"><span class="ic">🔗</span><input id="pl" placeholder="Paste invite link"></div><button class="btn alt" id="jn">Join with invite link</button><p id="msg" class="msg"></p><div class="foot2"><a class="lnk out">Log out</a></div>');
   bindOut();
   $("#mk").onclick=async()=>{
     $("#mk").disabled=true;
@@ -254,6 +260,12 @@ function homeView(u){
       await b.commit();
       route(u);
     }catch(e){$("#msg").textContent=errEn(e);$("#mk").disabled=false}
+  };
+  $("#jn").onclick=async()=>{
+    const m=($("#pl").value||"").match(/inv_[A-Za-z0-9_-]{20,}/);
+    if(!m){$("#msg").className="msg";$("#msg").textContent="That doesn't look like an invite link";return}
+    $("#jn").disabled=true;
+    try{await inviteView(u,m[0])}catch(e){$("#msg").textContent=errEn(e);$("#jn").disabled=false}
   };
 }
 
@@ -302,11 +314,11 @@ async function openChat(u,chatId){
 }
 
 function waitingView(u,tok){
-  simpleCard('<h2>Invite your partner</h2><p class="sub">Send this link only to your partner. It works once and expires in 6 days.</p><div class="field"><span class="ic">🔗</span><input id="lk" readonly></div><button class="btn" id="cp">Copy link</button><button class="btn alt" id="sh">Share</button><p id="msg" class="msg"></p><p class="sub">When your partner joins, this page opens the chat automatically.</p><div class="foot2"><a class="lnk out">Log out</a></div>');
+  simpleCard('<h2>Invite your partner</h2><p class="sub">Send this to your partner. The invite link works once and expires in 6 days.</p><div class="field"><span class="ic">🔗</span><input id="lk" readonly></div><button class="btn" id="sh">Share app link + invite</button><button class="btn alt" id="cp">Copy invite link only</button><p id="msg" class="msg"></p><p class="sub">Your partner installs the app, creates an account, then pastes the invite link on the first screen. When they join, this page opens the chat automatically.</p><div class="foot2"><a class="lnk out">Log out</a></div>');
   const link=INVITE_BASE+"#"+tok;
   $("#lk").value=link;bindOut();
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);$("#msg").className="msg ok";$("#msg").textContent="Copied"}catch(e){$("#lk").select();$("#msg").textContent="Press and hold the link to copy it"}};
-  $("#sh").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Only Us",text:"Join me in our private room",url:link});else $("#cp").click()}catch(e){}};
+  $("#sh").onclick=()=>shareText("Join me on Only Us ♥\n\n1) Download the app: "+APP_LINK+"\n2) Create an account, then paste this invite link on the first screen:\n"+link,null,$("#msg"));
 }
 
 async function chatView(u,chatId,pid){
@@ -327,8 +339,9 @@ async function chatView(u,chatId,pid){
     <div class="field"><span class="ic">👤</span><input id="pin" maxlength="30" placeholder="Your name"></div>
     <button class="btn" id="psv">Save name</button><p id="pmsg" class="msg"></p></div></section>
   <section id="tset" class="tab"><div class="pcard"><h3>Settings</h3>
-    <p class="info">This room is private. Only you and ${""}<b id="spn"></b> can read these messages.</p>
-    <button class="btn alt out">Log out</button><p class="info">Only Us · version 1.0</p></div></section>
+    <p class="info">This room is private. Only you and <b id="spn"></b> can read these messages.</p>
+    <button class="btn" id="inv">Invite</button><p class="info">Send your partner a link to download the app.</p><p id="imsg" class="msg"></p>
+    <button class="btn alt out">Log out</button><p class="info">Only Us · version 1.1</p></div></section>
   <nav class="nav"><button id="n1" class="on"><span>💬</span>Chat</button><button id="n2"><span>👤</span>Profile</button><button id="n3"><span>⚙️</span>Settings</button></nav>
   </div>
   <div id="ov" class="ov"><video id="rv" playsinline autoplay></video><video id="lv" playsinline autoplay muted></video><div class="ovb"><div class="ovav" id="ovav"></div><b id="ovn"></b><p id="cs"></p><div class="row"><button id="mu">Mute</button><button id="cm">Camera off</button><button id="ac">Accept</button><button id="rj" class="end">End</button></div></div></div><audio id="ra" autoplay playsinline></audio>`);
@@ -336,10 +349,32 @@ async function chatView(u,chatId,pid){
   $("#hav").textContent=initial(pname);$("#ovav").textContent=initial(pname);
   $("#pav").textContent=initial(myName);$("#pnm").textContent=myName;$("#pem").textContent=u.email||"";$("#pin").value=u.displayName||"";
   bindOut();
+  $("#inv").onclick=()=>shareText("Join me on Only Us ♥\nDownload the app: "+APP_LINK,null,$("#imsg"));
+
+  const list=$("#list"),inp=$("#msgi");
+  const col=collection(db,"chats",chatId,"messages");
+  let lastDocs=[],firstLoad=true;
+  const viewing=()=>document.visibilityState==="visible"&&$("#tchat")&&$("#tchat").classList.contains("on");
+  function processReceipts(){
+    lastDocs.forEach(d=>{
+      if(d.metadata.hasPendingWrites)return;
+      const m=d.data({serverTimestamps:"estimate"});
+      if(m.senderUid===u.uid)return;
+      const up={};
+      if(!m.deliveredAt)up.deliveredAt=serverTimestamp();
+      if(viewing()&&!m.seenAt)up.seenAt=serverTimestamp();
+      if(Object.keys(up).length)updateDoc(d.ref,up).catch(()=>{});
+    });
+  }
+  const onVis=()=>processReceipts();
+  document.addEventListener("visibilitychange",onVis);
+  unsubs.push(()=>document.removeEventListener("visibilitychange",onVis));
+
   const tabs={n1:"tchat",n2:"tprof",n3:"tset"};
   Object.keys(tabs).forEach(k=>{$("#"+k).onclick=()=>{
     Object.keys(tabs).forEach(j=>{$("#"+j).classList.toggle("on",j===k);$("#"+tabs[j]).classList.toggle("on",j===k)});
     $("#chd").style.display=(k==="n1")?"flex":"none";
+    if(k==="n1")processReceipts();
   }});
   $("#psv").onclick=async()=>{
     const nm=$("#pin").value.trim(),m=$("#pmsg");m.className="msg";m.textContent="";
@@ -351,9 +386,10 @@ async function chatView(u,chatId,pid){
       m.className="msg ok";m.textContent="Name saved";
     }catch(e){m.textContent=errEn(e)}
   };
-  const list=$("#list"),inp=$("#msgi");
-  const col=collection(db,"chats",chatId,"messages");
+
   unsubs.push(onSnapshot(query(col,orderBy("createdAt")),snap=>{
+    lastDocs=snap.docs;
+    const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<140;
     list.innerHTML="";
     if(snap.empty){list.innerHTML='<p class="empty">'+logo(72,true)+'No messages yet.<br>Say hello to start your story ♥</p>';return}
     let last="";
@@ -368,9 +404,19 @@ async function chatView(u,chatId,pid){
       const b=document.createElement("div");b.className="bub";
       const t=document.createElement("span");t.textContent=m.text;
       const tm=document.createElement("small");tm.textContent=dt.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+      if(mine){
+        const tk=document.createElement("span");tk.className="tick";
+        if(d.metadata.hasPendingWrites)tk.textContent="…";
+        else if(m.seenAt){tk.textContent="✓✓";tk.classList.add("seen")}
+        else if(m.deliveredAt)tk.textContent="✓✓";
+        else tk.textContent="✓";
+        tm.appendChild(tk);
+      }
       b.append(t,tm);row.append(av,b);list.appendChild(row);
     });
-    list.scrollTop=list.scrollHeight;
+    if(firstLoad||nearBottom)list.scrollTop=list.scrollHeight;
+    firstLoad=false;
+    processReceipts();
   },err=>{list.innerHTML="";const p=document.createElement("p");p.className="empty";p.textContent="Couldn't load messages: "+errEn(err);list.appendChild(p)}));
 
   const tref=doc(db,"chats",chatId,"typing",u.uid);
