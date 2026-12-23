@@ -2,79 +2,129 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b2bd9">
 <title>Only Us</title>
 <style>
-:root{--ink:#12091a;--plum:#2a1538;--rose:#ff7a90;--amber:#ffb86b;--mist:#f5ebf3;--muted:#a995b3;--line:rgba(255,255,255,.11);--glass:rgba(255,255,255,.07);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+:root{--p:#6d28d9;--p2:#8b3cf0;--pk:#ff3d9a;--ink:#2a1648;--mut:#7d6a9c;--bg:#f6f0ff;--line:#e6dcf7}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(900px 520px at 88% -8%,rgba(255,122,144,.24),transparent 60%),radial-gradient(760px 520px at -12% 108%,rgba(125,95,255,.22),transparent 60%),var(--ink);color:var(--mist);font-family:system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Roboto,sans-serif}
 #app{height:100%}
-.card{max-width:420px;margin:0 auto;padding:38px 22px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.brand b{font-family:var(--serif);font-size:38px;font-weight:500;letter-spacing:.3px;line-height:1}
-.brand b i{background:linear-gradient(135deg,var(--rose),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:3px}
-h2{font-family:var(--serif);font-weight:500;font-size:28px;margin:0 0 8px}
-.sub{color:var(--muted);margin:6px 0 22px;line-height:1.55}
-input{width:100%;padding:15px 16px;margin:0 0 10px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--mist);font-size:16px;outline:none}
-input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(255,122,144,.18)}
-input::placeholder{color:#8d7a99}
-button{width:100%;padding:15px;margin:0 0 10px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--rose),var(--amber));color:#2a0f18;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(255,122,144,.25)}
-button:disabled{opacity:.55}
-button.ghost{background:var(--glass);border:1px solid var(--line);color:var(--mist);box-shadow:none;font-weight:600}
-button.end{background:#e5484d;color:#fff;box-shadow:none}
-.links{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
-.links a{color:var(--amber);font-size:14px;cursor:pointer}
-.msg{color:#ff9aa8;min-height:20px;margin:4px 0}
-.msg.ok{color:#8fe3b0}
-.chat{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
-.chat header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);gap:8px}
-.who{display:flex;align-items:center;gap:10px;min-width:0}
-.who .t{display:flex;flex-direction:column;min-width:0}
-.who b{font-family:var(--serif);font-weight:500;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who small{color:var(--muted);font-size:12px}
-.who small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#8fe3b0;margin-right:6px}
-.hb{display:flex;align-items:center;gap:8px}
-.ib{width:40px;height:40px;padding:0;margin:0;border-radius:50%;font-size:17px;display:flex;align-items:center;justify-content:center}
-.lo{width:auto;margin:0;padding:9px 12px;font-size:13px;border-radius:12px}
-.list{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:7px}
-.empty{color:var(--muted);text-align:center;margin:auto;line-height:1.7;font-family:var(--serif);font-size:18px}
-.empty svg{display:block;margin:0 auto 14px;opacity:.55}
-.day{align-self:center;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:10px 0 4px;padding:4px 12px;border:1px solid var(--line);border-radius:999px}
-.b{max-width:80%;padding:9px 13px 7px;display:flex;flex-direction:column;gap:2px;line-height:1.4}
-.b span{white-space:pre-wrap;word-break:break-word}
-.b small{font-size:10.5px;opacity:.65;align-self:flex-end}
-.me{align-self:flex-end;background:linear-gradient(135deg,var(--rose),#ff9a6b);color:#2a0f18;border-radius:20px 20px 6px 20px}
-.them{align-self:flex-start;background:var(--glass);border:1px solid var(--line);border-radius:20px 20px 20px 6px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.typw{min-height:22px;padding:0 18px}
-.typ{color:var(--muted);font-size:12.5px;font-style:italic}
-.typ.live{animation:pulse 1.3s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.4}}
-.bar{display:flex;gap:8px;align-items:center;margin:6px 10px 10px;padding:6px 6px 6px 16px;background:var(--glass);border:1px solid var(--line);border-radius:30px}
-.bar input{margin:0;flex:1;background:transparent;border:0;padding:10px 0;box-shadow:none}
-.bar input:focus{box-shadow:none}
-.bar button{width:44px;height:44px;margin:0;padding:0;border-radius:50%;font-size:20px;flex:none}
-.ov{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(700px 500px at 50% 20%,rgba(255,122,144,.2),transparent 60%),var(--ink)}
+button{font-family:inherit}
+input{font-family:inherit}
+.splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#14083d 0%,#2b1370 48%,#6a35b8 100%);overflow:hidden;color:#fff;text-align:center}
+.splash .top{margin-top:16vh}
+.splash h1{margin:6px 0 2px;font-size:44px;letter-spacing:.5px}
+.splash h1 i{font-style:normal;color:#ff6fb5}
+.splash .tag{font-style:italic;opacity:.9;font-size:17px}
+.splash .art{position:absolute;left:0;right:0;bottom:0;width:100%}
+.splash .foot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;font-size:13px;opacity:.9;line-height:1.4}
+.lg{min-height:100%;display:flex;flex-direction:column;background:#fbf8ff}
+.lgtop{background:linear-gradient(135deg,#5b21c9,#8b3cf0);padding:calc(env(safe-area-inset-top) + 22px) 20px 52px;text-align:center;color:#fff;position:relative}
+.lgtop::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;background:#fbf8ff;border-radius:50% 50% 0 0/100% 100% 0 0}
+.lgbody{flex:1;max-width:420px;width:100%;margin:0 auto;padding:6px 22px 20px;text-align:center}
+.lgbody .nm{font-size:34px;font-weight:800;color:#2a1648;margin:0}
+.lgbody .nm i{font-style:normal;color:var(--pk)}
+.lgbody h2{margin:14px 0 2px;font-size:25px;color:#1f1238}
+.sub{color:var(--mut);margin:2px 0 14px;line-height:1.5;font-size:15px}
+.heartdiv{color:var(--pk);margin:0 0 14px;font-size:14px}
+.field{position:relative;display:flex;align-items:center;margin:0 0 12px;background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:0 14px}
+.field:focus-within{border-color:var(--p2)}
+.field .ic{color:var(--p);margin-right:10px;font-size:17px}
+.field input{flex:1;border:0;outline:0;background:transparent;padding:15px 0;font-size:16px;color:var(--ink);min-width:0}
+.eye{width:auto;margin:0;padding:6px;border:0;background:transparent;font-size:17px;opacity:.7}
+.rowopts{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 14px;font-size:14px}
+.rowopts label{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.rowopts input{width:18px;height:18px;margin:0;accent-color:var(--p)}
+.rowopts a,.lnk{color:var(--p);font-weight:600;cursor:pointer}
+.btn{width:100%;padding:15px;margin:0 0 10px;border:0;border-radius:28px;background:linear-gradient(90deg,#d62fb5,#7c3aed);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 22px rgba(124,58,237,.28)}
+.btn:disabled{opacity:.55}
+.btn .ar{width:26px;height:26px;border-radius:50%;background:#fff;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.btn.alt{background:#fff;color:var(--p);border:1.5px solid var(--line);box-shadow:none}
+.btn.end{background:#e5484d;box-shadow:none}
+.msg{color:#d6336c;min-height:20px;margin:4px 0;font-size:14px}
+.msg.ok{color:#1f9d6b}
+.foot2{margin-top:10px;font-size:14px;color:var(--ink)}
+.land{display:block;width:100%;margin-top:10px}
+.pad{max-width:420px;margin:0 auto;padding:22px}
+.chat{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto;background:var(--bg)}
+.chead{background:linear-gradient(135deg,#5b21c9,#8b3cf0);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:12px}
+.chead .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.chead b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead small{opacity:.85;font-size:12.5px}
+.chead small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ee7a0;margin-right:6px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffb3d9,#c4a3ff);color:#4a1d8c;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:2px solid rgba(255,255,255,.7)}
+.av.sm{width:32px;height:32px;font-size:13px;border:0}
+.av.me2{background:linear-gradient(135deg,#ffd0a6,#ff9ac8)}
+.av.big{width:92px;height:92px;font-size:38px;margin:0 auto 14px;border-color:#fff;box-shadow:0 8px 24px rgba(124,58,237,.25)}
+.hbtn{width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;flex:none}
+.tab{display:none;flex:1;min-height:0;flex-direction:column}
+.tab.on{display:flex}
+.banner{margin:10px 12px 0;padding:8px 12px;border-radius:16px;background:#e7dcfb;display:flex;align-items:center;gap:10px}
+.banner .sh{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#1f9d6b;font-size:15px;flex:none}
+.banner b{display:block;font-size:13.5px}
+.banner small{color:var(--mut);font-size:12px}
+.list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.empty{color:var(--mut);text-align:center;margin:auto;line-height:1.6}
+.empty svg{display:block;margin:0 auto 10px}
+.day{align-self:center;color:var(--mut);font-size:11.5px;background:#ece3fb;padding:3px 12px;border-radius:999px;margin:6px 0}
+.msgrow{display:flex;align-items:flex-end;gap:8px;max-width:88%}
+.msgrow.me{align-self:flex-end;flex-direction:row-reverse}
+.msgrow.them{align-self:flex-start}
+.bub{padding:9px 13px 6px;line-height:1.4;display:flex;flex-direction:column;gap:2px}
+.bub span{white-space:pre-wrap;word-break:break-word}
+.bub small{font-size:10.5px;opacity:.6;align-self:flex-end}
+.them .bub{background:#fff;border-radius:18px 18px 18px 5px;box-shadow:0 2px 8px rgba(80,40,140,.08)}
+.me .bub{background:linear-gradient(135deg,#8b3cf0,#6d28d9);color:#fff;border-radius:18px 18px 5px 18px}
+.typslot{padding:0 12px;min-height:6px}
+.bub.typing{flex-direction:row;align-items:center;gap:5px;padding:11px 14px}
+.bub.typing i{width:7px;height:7px;border-radius:50%;background:#8b3cf0;opacity:.35;animation:dot 1.2s infinite}
+.bub.typing i:nth-child(2){animation-delay:.2s}
+.bub.typing i:nth-child(3){animation-delay:.4s}
+.bub.typing small{margin-left:6px;color:var(--mut);opacity:1;align-self:center}
+@keyframes dot{40%{opacity:1;transform:translateY(-3px)}}
+.note{min-height:18px;padding:0 16px;font-size:12.5px;color:#d6336c}
+.bar{display:flex;gap:8px;align-items:center;margin:2px 10px 8px;padding:6px 6px 6px 16px;background:#fff;border:1.5px solid var(--line);border-radius:30px}
+.bar input{flex:1;border:0;outline:0;background:transparent;font-size:16px;padding:9px 0;color:var(--ink);min-width:0}
+.bar button{width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#8b3cf0,#6d28d9);color:#fff;font-size:18px;flex:none}
+.quick{display:flex;gap:10px;padding:0 12px 10px}
+.qt{flex:1;margin:0;border:0;border-radius:16px;padding:10px 6px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--ink);box-shadow:0 2px 8px rgba(80,40,140,.08)}
+.qt span{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.qt.c span{background:#dff7ea}
+.qt.v span{background:#ecdcff}
+.nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 6px)}
+.nav button{flex:1;margin:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);padding:4px}
+.nav button span{font-size:20px;filter:grayscale(1);opacity:.7}
+.nav button.on{color:var(--p);font-weight:700}
+.nav button.on span{filter:none;opacity:1}
+.pcard{padding:22px;text-align:center;overflow-y:auto}
+.pcard h3{margin:0 0 4px}
+.pcard .field{max-width:380px;margin:12px auto}
+.pcard .btn{max-width:380px;margin:10px auto}
+.pcard .info{color:var(--mut);font-size:14px;margin:6px 0}
+.ov{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:linear-gradient(180deg,#14083d,#3a1a85)}
 .ov.vid{align-items:flex-end;background:#000}
 #rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
-#lv{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:96px;height:128px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#222;display:none;transform:scaleX(-1);z-index:3}
+#lv{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:96px;height:128px;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:#222;display:none;transform:scaleX(-1);z-index:3}
 .ovb{position:relative;z-index:2;width:100%;max-width:340px}
-.ov.vid .ovb{background:rgba(18,9,26,.62);border-radius:20px;padding:16px;margin-bottom:calc(env(safe-area-inset-bottom) + 10px)}
-.ov.vid .av{display:none}
-.ov.vid .ovb p{margin:4px 0 14px}
-.av{width:112px;height:112px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:46px;color:#2a0f18;background:linear-gradient(135deg,var(--rose),var(--amber));position:relative}
-.av::before,.av::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,122,144,.55);animation:ring 2.2s ease-out infinite}
-.av::after{animation-delay:1.1s}
+.ov.vid .ovb{background:rgba(20,8,61,.6);border-radius:20px;padding:16px;margin-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+.ov.vid .ovav{display:none}
+.ovav{width:112px;height:112px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#4a1d8c;background:linear-gradient(135deg,#ffb3d9,#c4a3ff);position:relative}
+.ovav::before,.ovav::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,111,181,.6);animation:ring 2.2s ease-out infinite}
+.ovav::after{animation-delay:1.1s}
 @keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
-.ovb b{font-family:var(--serif);font-weight:500;font-size:26px}
-.ovb p{color:var(--muted);margin:8px 0 30px;min-height:22px}
+.ovb b{font-size:26px}
+.ovb p{opacity:.8;margin:8px 0 30px;min-height:22px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.row button{flex:1 1 45%;width:auto}
+.row button{flex:1 1 45%;width:auto;margin:0;padding:14px;border:0;border-radius:28px;background:rgba(255,255,255,.16);color:#fff;font-size:16px;font-weight:700}
+.row button#ac{background:linear-gradient(90deg,#d62fb5,#7c3aed)}
+.row button.end{background:#e5484d}
 </style></head>
 <body>
 <div id="app"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile,setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,collection,addDoc,query,where,orderBy,onSnapshot,serverTimestamp,writeBatch,arrayUnion,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyBoiWMFDw9eXlA3nYRVE6uKOwIunsm_r1Y",authDomain:"onlyus-9f77f.firebaseapp.com",projectId:"onlyus-9f77f",storageBucket:"onlyus-9f77f.firebasestorage.app",messagingSenderId:"577401597678",appId:"1:577401597678:web:e67df98282a0b7f1588dff"};
@@ -91,37 +141,72 @@ const cleanup=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[]};
 const setHTML=h=>{root.innerHTML=h};
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);const c="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";return Array.from(a,x=>c[x%62]).join("")};
 const hashToken=()=>{const m=location.hash.match(/^#(inv_[A-Za-z0-9_-]{20,})$/);return m?m[1]:null};
-const logo=(w=56)=>`<svg width="${w}" height="${Math.round(w*0.625)}" viewBox="0 0 64 40" aria-hidden="true"><circle cx="24" cy="20" r="16" fill="#ff7a90" opacity=".9"/><circle cx="40" cy="20" r="16" fill="#ffb86b" opacity=".8" style="mix-blend-mode:screen"/></svg>`;
-const brand=()=>`<div class="brand">${logo(54)}<b>Only <i>Us</i></b></div>`;
+const initial=n=>((n||"?").trim()[0]||"?").toUpperCase();
 const errEn=e=>{const c=e&&e.code||"";const m={
 "auth/invalid-email":"That email address doesn't look right","auth/missing-password":"Enter your password","auth/weak-password":"Password must be at least 6 characters",
 "auth/email-already-in-use":"An account with this email already exists","auth/invalid-credential":"Wrong email or password",
 "auth/user-not-found":"No account found with this email","auth/wrong-password":"Wrong password","auth/too-many-requests":"Too many attempts. Please try again later",
 "auth/network-request-failed":"No internet connection","permission-denied":"Not allowed (blocked by security rules)","unavailable":"Can't reach the server"};
 return m[c]||("Error: "+(c||(e&&e.message)||"unknown"))};
-const bindOut=()=>{const o=$("#out");if(o)o.onclick=()=>signOut(auth)};
-const loading=(t="Loading…")=>{setHTML('<div class="card">'+brand()+'<p class="sub"></p></div>');$(".sub").textContent=t};
-root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".card")){const g=$("#go");if(g)g.click()}});
+const bindOut=()=>{document.querySelectorAll(".out").forEach(o=>o.onclick=()=>signOut(auth))};
+
+/* ---------- artwork (drawn with shapes) ---------- */
+const logo=(w=90,dark=false)=>{
+  const a=dark?"#2a1648":"#ffffff",b=dark?"#5b2bd9":"#2a1648";
+  return `<svg width="${w}" height="${Math.round(w*0.9)}" viewBox="0 0 100 90" aria-hidden="true"><defs><linearGradient id="lg${w}${dark?1:0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+  <path d="M50 84C14 58 6 38 6 26 6 14 15 6 26 6c10 0 18 6 24 14 6-8 14-14 24-14 11 0 20 8 20 20 0 12-8 32-44 58z" fill="none" stroke="url(#lg${w}${dark?1:0})" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="40" cy="38" r="10" fill="${a}"/><path d="M22 66c0-11 8-17 18-17 5 0 8 2 10 5l2 12z" fill="${a}"/>
+  <circle cx="60" cy="38" r="10" fill="${b}"/><path d="M78 66c0-11-8-17-18-17-5 0-8 2-10 5l-2 12z" fill="${b}"/></svg>`};
+const sky=`<svg class="art" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><radialGradient id="mn"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#ffd9a0"/></radialGradient></defs>
+<g fill="#fff" opacity=".85"><circle cx="30" cy="40" r="1.4"/><circle cx="90" cy="20" r="1.2"/><circle cx="150" cy="55" r="1.5"/><circle cx="310" cy="30" r="1.3"/><circle cx="330" cy="120" r="1.2"/><circle cx="60" cy="110" r="1.2"/></g>
+<circle cx="262" cy="92" r="52" fill="#ffd9a0" opacity=".18"/><circle cx="262" cy="92" r="40" fill="url(#mn)"/>
+<path d="M0 205C60 175 120 190 180 180s130-20 180 8V300H0z" fill="#3a2a7a"/>
+<path d="M0 238C70 222 140 232 210 226s110-6 150 6V300H0z" fill="#2a7a5a"/>
+<path d="M0 262C90 252 170 258 250 254s80-2 110 4V300H0z" fill="#1f5f48"/>
+<g fill="#ff6fb5" opacity=".9"><path d="M40 206c-5-3-7-6-7-9 0-3 2-4 4-4 2 0 3 1 3 3 0-2 1-3 3-3 2 0 4 1 4 4 0 3-2 6-7 9z"/><path d="M300 190c-4-2-5-5-5-7 0-2 1-3 3-3 1 0 2 1 2 2 0-1 1-2 2-2 2 0 3 1 3 3 0 2-2 5-5 7z"/></g>
+<path d="M153 226c20-3 42-2 58 4" stroke="#2f6fe0" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M100 262c0-48 12-66 34-70 22 4 32 22 32 70z" fill="#2f6fe0"/>
+<circle cx="134" cy="172" r="21" fill="#2b1a14"/><path d="M114 168c4-16 36-16 40 0-10-6-30-6-40 0z" fill="#1b100c"/>
+<path d="M170 262c0-40 8-58 26-62 20 4 28 22 28 62z" fill="#f04e9c"/>
+<ellipse cx="196" cy="190" rx="23" ry="34" fill="#5a2f22"/><circle cx="196" cy="168" r="19" fill="#6a382a"/>
+<path d="M180 150c2-4 6-6 10-4-2 4-6 6-10 4zm36 0c-2-4-6-6-10-4 2 4 6 6 10 4z" fill="#ff5fb0"/><circle cx="198" cy="148" r="3" fill="#ff3d9a"/>
+</svg>`;
+const land=`<svg class="land" viewBox="0 0 360 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 70C70 40 140 62 210 52s110-8 150 10v48H0z" fill="#d9c6f5"/><path d="M0 92C80 74 170 88 250 80s80-2 110 6v24H0z" fill="#8bcf9d"/><rect x="150" y="48" width="56" height="40" rx="3" fill="#7c3aed"/><path d="M144 52l34-26 34 26z" fill="#5b21c9"/><rect x="170" y="62" width="14" height="26" fill="#ffd36e"/><rect x="190" y="60" width="10" height="10" fill="#ffd36e"/><g fill="#5ba070"><circle cx="70" cy="76" r="14"/><circle cx="300" cy="74" r="16"/><circle cx="100" cy="80" r="10"/></g></svg>`;
+
+function splashHTML(){return `<div class="splash"><div class="top">${logo(112)}<h1>Only<i>Us</i></h1><div class="tag">Just You &amp; Me</div></div>${sky}<div class="foot">A Private Chat Space<br>for Two Only ♥</div></div>`}
+const gate=(()=>{setHTML(splashHTML());return new Promise(r=>setTimeout(r,1700))})();
+
+const loading=(t="Loading…")=>{setHTML('<div class="pad"><div style="text-align:center">'+logo(70,true)+'</div><p class="sub" id="ld" style="text-align:center"></p></div>');$("#ld").textContent=t};
+root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".lgbody,.pad")){const g=$("#go");if(g)g.click()}});
 
 function authView(mode="login"){
   cleanup();
   const inv=!!hashToken();
-  setHTML(`<div class="card">${brand()}
-  <p class="sub">${inv?"You've been invited. Log in or create an account to join.":"A private space for just the two of us."}</p>
-  ${mode==="signup"?'<input id="nm" placeholder="Your name" maxlength="30" autocomplete="name">':""}
-  <input id="em" type="email" placeholder="Email" autocomplete="email">
-  ${mode==="reset"?"":'<input id="pw" type="password" placeholder="Password (min. 6 characters)" autocomplete="'+(mode==="signup"?"new-password":"current-password")+'">'}
-  <button id="go">${{login:"Log in",signup:"Create account",reset:"Send reset link"}[mode]}</button>
+  const titles={login:["Welcome Back!","Login to your private space"],signup:["Create Account","Start your private space"],reset:["Reset Password","We'll email you a reset link"]};
+  setHTML(`<div class="lg"><div class="lgtop">${logo(86)}</div><div class="lgbody">
+  <p class="nm">Only<i>Us</i></p>
+  <h2>${titles[mode][0]}</h2><p class="sub">${inv&&mode!=="reset"?"You've been invited. Log in or sign up to join.":titles[mode][1]}</p><div class="heartdiv">— ♥ —</div>
+  ${mode==="signup"?'<div class="field"><span class="ic">👤</span><input id="nm" placeholder="Your name" maxlength="30" autocomplete="name"></div>':""}
+  <div class="field"><span class="ic">✉</span><input id="em" type="email" placeholder="Email Address" autocomplete="email"></div>
+  ${mode==="reset"?"":'<div class="field"><span class="ic">🔒</span><input id="pw" type="password" placeholder="Password" autocomplete="'+(mode==="signup"?"new-password":"current-password")+'"><button type="button" class="eye" id="eye" aria-label="Show password">👁</button></div>'}
+  ${mode==="login"?'<div class="rowopts"><label><input type="checkbox" id="rm" checked> Remember Me</label><a id="l3">Forgot Password?</a></div>':""}
+  <button class="btn" id="go">${{login:"Login",signup:"Create account",reset:"Send reset link"}[mode]}${mode==="login"?' <span class="ar">→</span>':""}</button>
   <p id="msg" class="msg"></p>
-  <div class="links">${mode!=="login"?'<a id="l1">← Back to log in</a>':'<a id="l2">Create account</a><a id="l3">Forgot password?</a>'}</div></div>`);
+  <div class="foot2">${mode==="login"?'Don\'t have an account? <a class="lnk" id="l2">Sign Up</a>':'<a class="lnk" id="l1">← Back to Login</a>'}</div>
+  ${land}</div></div>`);
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on("#l1",()=>authView("login"));on("#l2",()=>authView("signup"));on("#l3",()=>authView("reset"));
+  on("#eye",()=>{const p=$("#pw");p.type=p.type==="password"?"text":"password"});
   $("#go").onclick=async()=>{
     const msg=$("#msg");msg.className="msg";msg.textContent="";
     const em=$("#em").value.trim();const pw=$("#pw")?$("#pw").value:"";
     try{
-      if(mode==="login")await signInWithEmailAndPassword(auth,em,pw);
-      else if(mode==="signup"){
+      if(mode==="login"){
+        const rm=$("#rm");
+        try{await setPersistence(auth,(rm&&!rm.checked)?browserSessionPersistence:browserLocalPersistence)}catch(e){}
+        await signInWithEmailAndPassword(auth,em,pw);
+      }else if(mode==="signup"){
         const nm=$("#nm").value.trim();if(!nm){msg.textContent="Enter your name";return}
         const cr=await createUserWithEmailAndPassword(auth,em,pw);
         await updateProfile(cr.user,{displayName:nm});
@@ -133,9 +218,11 @@ function authView(mode="login"){
   };
 }
 
+function simpleCard(inner){setHTML('<div class="lg"><div class="lgtop">'+logo(70)+'</div><div class="lgbody">'+inner+'</div></div>')}
+
 function failView(e){
-  setHTML('<div class="card">'+brand()+'<h2>Something went wrong</h2><p class="msg"></p><button id="rt">Try again</button><div class="links"><a id="out">Log out</a></div></div>');
-  $(".msg").textContent=errEn(e);
+  simpleCard('<h2>Something went wrong</h2><p class="msg" id="er"></p><button class="btn" id="rt">Try again</button><div class="foot2"><a class="lnk out">Log out</a></div>');
+  $("#er").textContent=errEn(e);
   $("#rt").onclick=()=>route(auth.currentUser);bindOut();
 }
 
@@ -154,7 +241,7 @@ async function route(u){
 }
 
 function homeView(u){
-  setHTML('<div class="card">'+brand()+'<p class="sub">Create your private room, then send the invite link to your partner. Only two people can ever be in the room.</p><button id="mk">Create private room</button><p id="msg" class="msg"></p><div class="links"><a id="out">Log out</a></div></div>');
+  simpleCard('<h2>Your private room</h2><p class="sub">Create your room, then send the invite link to your partner. Only two people can ever be in it.</p><button class="btn" id="mk">Create private room</button><p id="msg" class="msg"></p><div class="foot2"><a class="lnk out">Log out</a></div>');
   bindOut();
   $("#mk").onclick=async()=>{
     $("#mk").disabled=true;
@@ -180,15 +267,15 @@ async function inviteView(u,tok){
     else if(d.expiresAt.toMillis()<Date.now())problem="This invitation has expired.";
   }
   if(problem){
-    setHTML('<div class="card">'+brand()+'<h2>Can\'t accept this invitation</h2><p class="msg"></p><button id="hm" class="ghost">Go home</button><div class="links"><a id="out">Log out</a></div></div>');
-    $(".msg").textContent=problem;bindOut();
+    simpleCard('<h2>Can\'t accept this invitation</h2><p class="msg" id="er"></p><button class="btn alt" id="hm">Go home</button><div class="foot2"><a class="lnk out">Log out</a></div>');
+    $("#er").textContent=problem;bindOut();
     $("#hm").onclick=()=>{history.replaceState(null,"",BASE);route(u)};
     return;
   }
-  setHTML('<div class="card">'+brand()+'<h2>You\'re invited</h2><p class="sub">You have been invited to a private room. Only two people can be in it.</p><button id="ac">Accept invitation</button><p id="msg" class="msg"></p><div class="links"><a id="out">Log out</a></div></div>');
+  simpleCard('<h2>You\'re invited</h2><p class="sub">You have been invited to a private room. Only two people can be in it.</p><button class="btn" id="ac2">Accept invitation</button><p id="msg" class="msg"></p><div class="foot2"><a class="lnk out">Log out</a></div>');
   bindOut();
-  $("#ac").onclick=async()=>{
-    $("#ac").disabled=true;
+  $("#ac2").onclick=async()=>{
+    $("#ac2").disabled=true;
     try{
       const b=writeBatch(db);
       b.update(doc(db,"invites",tok),{status:"accepted",acceptedBy:u.uid,acceptedAt:serverTimestamp()});
@@ -197,7 +284,7 @@ async function inviteView(u,tok){
       await b.commit();
       history.replaceState(null,"",BASE);
       route(u);
-    }catch(e){$("#msg").textContent=errEn(e);$("#ac").disabled=false}
+    }catch(e){$("#msg").textContent=errEn(e);$("#ac2").disabled=false}
   };
 }
 
@@ -215,7 +302,7 @@ async function openChat(u,chatId){
 }
 
 function waitingView(u,tok){
-  setHTML('<div class="card">'+brand()+'<h2>Invite your partner</h2><p class="sub">Send this link only to your partner. It works once and expires in 6 days.</p><input id="lk" readonly><button id="cp">Copy link</button><button id="sh" class="ghost">Share</button><p id="msg" class="msg"></p><p class="sub">When your partner joins, this page opens the chat automatically.</p><div class="links"><a id="out">Log out</a></div></div>');
+  simpleCard('<h2>Invite your partner</h2><p class="sub">Send this link only to your partner. It works once and expires in 6 days.</p><div class="field"><span class="ic">🔗</span><input id="lk" readonly></div><button class="btn" id="cp">Copy link</button><button class="btn alt" id="sh">Share</button><p id="msg" class="msg"></p><p class="sub">When your partner joins, this page opens the chat automatically.</p><div class="foot2"><a class="lnk out">Log out</a></div>');
   const link=INVITE_BASE+"#"+tok;
   $("#lk").value=link;bindOut();
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);$("#msg").className="msg ok";$("#msg").textContent="Copied"}catch(e){$("#lk").select();$("#msg").textContent="Press and hold the link to copy it"}};
@@ -225,25 +312,63 @@ function waitingView(u,tok){
 async function chatView(u,chatId,pid){
   let pname="Partner";
   try{const p=await getDoc(doc(db,"users",pid));if(p.exists()&&p.data().displayName)pname=p.data().displayName}catch(e){}
-  setHTML('<div class="chat"><header><div class="who">'+logo(40)+'<div class="t"><b id="pn"></b><small>Private room</small></div></div><div class="hb"><button id="cl" class="ghost ib" aria-label="Audio call">📞</button><button id="cv" class="ghost ib" aria-label="Video call">🎥</button><button id="out" class="ghost lo">Log out</button></div></header><div id="list" class="list"><p class="empty">Loading…</p></div><div class="typw"><span id="typ" class="typ"></span></div><div class="bar"><input id="msgi" placeholder="Write a message" maxlength="4000" autocomplete="off"><button id="snd" aria-label="Send">↑</button></div></div><div id="ov" class="ov"><video id="rv" playsinline autoplay></video><video id="lv" playsinline autoplay muted></video><div class="ovb"><div class="av" id="av"></div><b id="ovn"></b><p id="cs"></p><div class="row"><button id="mu" class="ghost">Mute</button><button id="cm" class="ghost">Camera off</button><button id="ac">Accept</button><button id="rj" class="end">End</button></div></div></div><audio id="ra" autoplay playsinline></audio>');
-  $("#pn").textContent=pname;$("#ovn").textContent=pname;
-  $("#av").textContent=(pname.trim()[0]||"?").toUpperCase();
+  const myName=u.displayName||"Me";
+  setHTML(`<div class="chat">
+  <header class="chead" id="chd"><div class="av" id="hav"></div><div class="t"><b id="pn"></b><small>Private room</small></div><button id="cl" class="hbtn" aria-label="Audio call">📞</button></header>
+  <section id="tchat" class="tab on">
+    <div class="banner"><div class="sh">✓</div><div><b>Safe &amp; Private Chat</b><small>Just the two of you ♥</small></div></div>
+    <div id="list" class="list"><p class="empty">Loading…</p></div>
+    <div id="typslot" class="typslot"></div>
+    <div id="note" class="note"></div>
+    <div class="quick"><button class="qt c" id="q1"><span>📞</span>Call</button><button class="qt v" id="q2"><span>🎥</span>Video Call</button></div>
+    <div class="bar"><input id="msgi" placeholder="Type a message…" maxlength="4000" autocomplete="off"><button id="snd" aria-label="Send">➤</button></div>
+  </section>
+  <section id="tprof" class="tab"><div class="pcard"><div class="av big me2" id="pav"></div><h3 id="pnm"></h3><p class="info" id="pem"></p>
+    <div class="field"><span class="ic">👤</span><input id="pin" maxlength="30" placeholder="Your name"></div>
+    <button class="btn" id="psv">Save name</button><p id="pmsg" class="msg"></p></div></section>
+  <section id="tset" class="tab"><div class="pcard"><h3>Settings</h3>
+    <p class="info">This room is private. Only you and ${""}<b id="spn"></b> can read these messages.</p>
+    <button class="btn alt out">Log out</button><p class="info">Only Us · version 1.0</p></div></section>
+  <nav class="nav"><button id="n1" class="on"><span>💬</span>Chat</button><button id="n2"><span>👤</span>Profile</button><button id="n3"><span>⚙️</span>Settings</button></nav>
+  </div>
+  <div id="ov" class="ov"><video id="rv" playsinline autoplay></video><video id="lv" playsinline autoplay muted></video><div class="ovb"><div class="ovav" id="ovav"></div><b id="ovn"></b><p id="cs"></p><div class="row"><button id="mu">Mute</button><button id="cm">Camera off</button><button id="ac">Accept</button><button id="rj" class="end">End</button></div></div></div><audio id="ra" autoplay playsinline></audio>`);
+  $("#pn").textContent=pname;$("#ovn").textContent=pname;$("#spn").textContent=pname;
+  $("#hav").textContent=initial(pname);$("#ovav").textContent=initial(pname);
+  $("#pav").textContent=initial(myName);$("#pnm").textContent=myName;$("#pem").textContent=u.email||"";$("#pin").value=u.displayName||"";
   bindOut();
+  const tabs={n1:"tchat",n2:"tprof",n3:"tset"};
+  Object.keys(tabs).forEach(k=>{$("#"+k).onclick=()=>{
+    Object.keys(tabs).forEach(j=>{$("#"+j).classList.toggle("on",j===k);$("#"+tabs[j]).classList.toggle("on",j===k)});
+    $("#chd").style.display=(k==="n1")?"flex":"none";
+  }});
+  $("#psv").onclick=async()=>{
+    const nm=$("#pin").value.trim(),m=$("#pmsg");m.className="msg";m.textContent="";
+    if(!nm){m.textContent="Enter a name";return}
+    try{
+      await updateProfile(auth.currentUser,{displayName:nm});
+      await setDoc(doc(db,"users",u.uid),{displayName:nm,chatId:chatId});
+      $("#pnm").textContent=nm;$("#pav").textContent=initial(nm);
+      m.className="msg ok";m.textContent="Name saved";
+    }catch(e){m.textContent=errEn(e)}
+  };
   const list=$("#list"),inp=$("#msgi");
   const col=collection(db,"chats",chatId,"messages");
   unsubs.push(onSnapshot(query(col,orderBy("createdAt")),snap=>{
     list.innerHTML="";
-    if(snap.empty){list.innerHTML='<p class="empty">'+logo(72)+'No messages yet.<br>Be the first to say hello.</p>';return}
+    if(snap.empty){list.innerHTML='<p class="empty">'+logo(72,true)+'No messages yet.<br>Say hello to start your story ♥</p>';return}
     let last="";
     snap.forEach(d=>{
       const m=d.data({serverTimestamps:"estimate"});
       const dt=m.createdAt?m.createdAt.toDate():new Date();
       const day=dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
       if(day!==last){last=day;const s=document.createElement("div");s.className="day";s.textContent=day;list.appendChild(s)}
-      const b=document.createElement("div");b.className="b "+(m.senderUid===u.uid?"me":"them");
+      const mine=m.senderUid===u.uid;
+      const row=document.createElement("div");row.className="msgrow "+(mine?"me":"them");
+      const av=document.createElement("div");av.className="av sm"+(mine?" me2":"");av.textContent=initial(mine?(auth.currentUser.displayName||myName):pname);
+      const b=document.createElement("div");b.className="bub";
       const t=document.createElement("span");t.textContent=m.text;
       const tm=document.createElement("small");tm.textContent=dt.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-      b.append(t,tm);list.appendChild(b);
+      b.append(t,tm);row.append(av,b);list.appendChild(row);
     });
     list.scrollTop=list.scrollHeight;
   },err=>{list.innerHTML="";const p=document.createElement("p");p.className="empty";p.textContent="Couldn't load messages: "+errEn(err);list.appendChild(p)}));
@@ -254,16 +379,16 @@ async function chatView(u,chatId,pid){
   inp.oninput=()=>{setT(true);clearTimeout(tt);tt=setTimeout(()=>setT(false),3000)};
   unsubs.push(onSnapshot(doc(db,"chats",chatId,"typing",pid),s=>{
     const typing=s.exists()&&s.data().typing;
-    const el=$("#typ");if(!el)return;
-    el.textContent=typing?pname+" is typing…":"";
-    el.classList.toggle("live",!!typing);
+    const slot=$("#typslot");if(!slot)return;
+    slot.innerHTML=typing?'<div class="msgrow them"><div class="av sm" id="tav"></div><div class="bub typing"><i></i><i></i><i></i><small>Typing…</small></div></div>':"";
+    if(typing){$("#tav").textContent=initial(pname);list.scrollTop=list.scrollHeight}
   },()=>{}));
 
   async function send(){
     const t=inp.value.trim();if(!t)return;
     inp.value="";clearTimeout(tt);setT(false);
     try{await addDoc(col,{senderUid:u.uid,text:t,createdAt:serverTimestamp()})}
-    catch(e){inp.value=t;$("#typ").textContent="Couldn't send: "+errEn(e)}
+    catch(e){inp.value=t;flash("Couldn't send: "+errEn(e))}
   }
   $("#snd").onclick=send;
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
@@ -274,7 +399,7 @@ async function chatView(u,chatId,pid){
   const cdoc=id=>doc(db,"chats",chatId,"calls",id);
   let pc=null,stream=null,cid=null,csubs=[],pend=[],tick=null,rto=null,role=null,live=false,offerIn=null,kindNow="audio";
 
-  const flash=t=>{const el=$("#typ");if(!el)return;el.classList.remove("live");el.textContent=t;setTimeout(()=>{const e2=$("#typ");if(e2&&e2.textContent===t)e2.textContent=""},5000)};
+  function flash(t){const el=$("#note");if(!el)return;el.textContent=t;setTimeout(()=>{const e2=$("#note");if(e2&&e2.textContent===t)e2.textContent=""},5000)}
   const micErr=e=>{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return "Microphone or camera can't be used on this device";
     if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))return "Microphone or camera permission was denied";
@@ -395,7 +520,8 @@ async function chatView(u,chatId,pid){
     }catch(e){flash(micErr(e));await endCall()}
   }
   $("#cl").onclick=()=>startCall(false);
-  $("#cv").onclick=()=>startCall(true);
+  $("#q1").onclick=()=>startCall(false);
+  $("#q2").onclick=()=>startCall(true);
   $("#ac").onclick=acceptCall;
   $("#rj").onclick=endCall;
   $("#mu").onclick=()=>{
@@ -424,7 +550,7 @@ async function chatView(u,chatId,pid){
   unsubs.push(()=>{endCall()});
 }
 
-onAuthStateChanged(auth,u=>route(u));
+onAuthStateChanged(auth,async u=>{await gate;route(u)});
 window.addEventListener("hashchange",()=>{if(auth.currentUser)route(auth.currentUser)});
 </script>
 </body></html>
